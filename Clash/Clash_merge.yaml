@@ -12,7 +12,7 @@ disable-keep-alive: false
 mode: rule
 unified-delay: true
 tcp-concurrent: true
-log-level: info # info 看连接/规则命中；warning 只看故障；error 只看严重错误；debug 排查时临时开
+log-level: error # error 只看严重错误；info 看连接/规则命中；warning 只看故障；debug 排查时临时开
 find-process-mode: strict
 geo-auto-update: true
 geo-update-interval: 24
