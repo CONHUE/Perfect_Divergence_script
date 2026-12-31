@@ -19,9 +19,10 @@ function main(config) {
   var MERGE_AIRPORT_RULES = false;
   var USE_SMART = true; // smart 组开关，默认开（需 smart 内核）；普通内核改 false 回退 url-test
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
+  var LOG_LEVEL = "info"; // 日志级别：info 看连接/规则命中（默认）；warning 只看故障；error 只看严重错误；debug 排查时临时开
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.3";
+  var SCRIPT_VERSION = "2.2.4";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -79,7 +80,7 @@ function main(config) {
 
   config["tcp-concurrent"] = true;
 
-  config["log-level"] = "error";
+  config["log-level"] = LOG_LEVEL;
 
   config["ipv6"] = false;
 
