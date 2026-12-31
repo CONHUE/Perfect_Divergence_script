@@ -3,7 +3,12 @@
 # 与 Clash_mi.js 二选一：JS 版功能更全（smart/近区自动/动态地区组），
 # YAML 版为静态组，兼容普通 mihomo 内核。规则全部内联，不依赖外部规则仓库。
 
+mixed-port: 7890
 ipv6: false
+allow-lan: false
+keep-alive-interval: 60
+keep-alive-idle: 120
+disable-keep-alive: false
 mode: rule
 unified-delay: true
 tcp-concurrent: true
@@ -14,6 +19,10 @@ geo-update-interval: 24
 geox-url:
   geoip: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat"
   geosite: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
+  mmdb: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
+profile:
+  store-selected: true
+  store-fake-ip: true
 
 tun:
   enable: true
@@ -21,6 +30,7 @@ tun:
   auto-route: true
   auto-detect-interface: true
   strict-route: true
+  mtu: 1400
   dns-hijack:
     - any:53
     - tcp://any:53
@@ -31,13 +41,26 @@ dns:
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  fake-ip-filter-mode: blacklist
+  fake-ip-filter-mode: rule
   fake-ip-filter:
-    - '*.lan'
-    - '*.local'
+    - "DOMAIN-SUFFIX,lan,real-ip"
+    - "DOMAIN-SUFFIX,local,real-ip"
+    - "DOMAIN-SUFFIX,localhost,real-ip"
+    - "DOMAIN-SUFFIX,home.arpa,real-ip"
+    - "DOMAIN-SUFFIX,push.apple.com,real-ip"
+    - "DOMAIN,mesu.apple.com,real-ip"
+    - "DOMAIN,swscan.apple.com,real-ip"
+    - "DOMAIN,captive.apple.com,real-ip"
+    - "DOMAIN,connectivitycheck.gstatic.com,real-ip"
+    - "DOMAIN,connectivitycheck.android.com,real-ip"
+    - "DOMAIN,www.msftconnecttest.com,real-ip"
+    - "DOMAIN,www.msftncsi.com,real-ip"
+    - "DOMAIN-SUFFIX,pool.ntp.org,real-ip"
+    - "GEOSITE,private,real-ip"
+    - "GEOSITE,cn,real-ip"
+    - "MATCH,fake-ip"
   default-nameserver:
     - 223.5.5.5
-    - 223.6.6.6
   nameserver:
     - https://dns.alidns.com/dns-query
   proxy-server-nameserver:
@@ -45,11 +68,39 @@ dns:
   direct-nameserver:
     - https://dns.alidns.com/dns-query
   nameserver-policy:
-    "geosite:cn,private":
+    "geosite:cn":
       - https://dns.alidns.com/dns-query
-    "geosite:geolocation-!cn":
-      - https://cloudflare-dns.com/dns-query
-      - https://dns.google/dns-query
+    "geosite:private":
+      - https://dns.alidns.com/dns-query
+    "geolocation-!cn":
+      - "https://cloudflare-dns.com/dns-query#🚀 默认代理 [自选]"
+      - "https://dns.google/dns-query#🚀 默认代理 [自选]"
+  # 私有 DNS：静态覆写无法自动保留订阅自带 proxy-server-nameserver/hosts，
+  # 机场有私有节点域名解析时把其服务器加到上方 proxy-server-nameserver 列表前。
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  force-dns-mapping: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "+.push.apple.com"
+    - "+.mijia.cloud"
+
+ntp:
+  enable: true
+  write-to-system: false
+  server: time.apple.com
+  port: 123
+  interval: 30
 
 # ============================================================
 
@@ -66,6 +117,7 @@ proxy-groups:
       - "🇸🇬 新加坡节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
 
@@ -77,6 +129,7 @@ proxy-groups:
       - "🇸🇬 新加坡节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -89,6 +142,7 @@ proxy-groups:
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -101,6 +155,7 @@ proxy-groups:
       - "🇭🇰 香港节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -113,6 +168,7 @@ proxy-groups:
       - "🇯🇵 日本节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -125,6 +181,7 @@ proxy-groups:
       - "🇺🇸 美国节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -137,6 +194,7 @@ proxy-groups:
       - "🇸🇬 新加坡节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -149,6 +207,7 @@ proxy-groups:
       - "🇸🇬 新加坡节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -161,6 +220,7 @@ proxy-groups:
       - "🇯🇵 日本节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -175,6 +235,7 @@ proxy-groups:
       - "🇸🇬 新加坡节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇹🇼 台湾节点 [系统]"
+      - "🇰🇷 韩国节点 [系统]"
       - "🌍 其他地区 [系统]"
       - "🌐 全部节点 [系统]"
       - DIRECT
@@ -192,9 +253,12 @@ proxy-groups:
     include-all-proxies: true
     exclude-type: "Direct"
     exclude-filter: "(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
 
@@ -208,9 +272,12 @@ proxy-groups:
     filter: '(?i)🇭🇰|香港|港|\bHK\b|\bHKG\b|Hong[ -]?Kong'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
   - name: "🇯🇵 日本节点 [系统]"
@@ -219,9 +286,12 @@ proxy-groups:
     filter: '(?i)🇯🇵|日本|日|\bJP\b|\bJPN\b|Japan|Tokyo|Osaka'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
   - name: "🇸🇬 新加坡节点 [系统]"
@@ -230,9 +300,12 @@ proxy-groups:
     filter: '(?i)🇸🇬|新加坡|新国|\bSG\b|\bSGP\b|Singapore'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
   - name: "🇺🇸 美国节点 [系统]"
@@ -241,9 +314,12 @@ proxy-groups:
     filter: '(?i)🇺🇸|美国|美|\bUS\b|\bUSA\b|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
   - name: "🇹🇼 台湾节点 [系统]"
@@ -252,11 +328,28 @@ proxy-groups:
     filter: '(?i)🇹🇼|台湾|台|\bTW\b|\bTWN\b|Taiwan|Taipei'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
-    url: "https://cp.cloudflare.com/generate_204"
+    url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
     lazy: true
 
+
+  - name: "🇰🇷 韩国节点 [系统]"
+    type: url-test
+    include-all-proxies: true
+    filter: '(?i)🇰🇷|韩国|韓國|\bKR\b|\bICN\b|Korea|Seoul'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-type: "Direct"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
+    lazy: true
 
   # ==========================================================
   # 其他地区
@@ -272,7 +365,7 @@ proxy-groups:
   - name: "🌍 其他地区 [系统]"
     type: select
     include-all-proxies: true
-    filter: '(?i)^(?!.*(?:🇭🇰|🇯🇵|🇸🇬|🇺🇸|🇹🇼|香港|日本|新加坡|美国|台湾|\bHK\b|\bHKG\b|\bJP\b|\bJPN\b|\bSG\b|\bSGP\b|\bUS\b|\bUSA\b|\bTW\b|\bTWN\b|Hong[ -]?Kong|Japan|Tokyo|Osaka|Singapore|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco|Taiwan|Taipei)).*'
+    filter: '(?i)^(?!.*(?:🇭🇰|🇯🇵|🇸🇬|🇺🇸|🇹🇼|🇰🇷|香港|日本|新加坡|美国|台湾|韩国|\bHK\b|\bHKG\b|\bJP\b|\bJPN\b|\bSG\b|\bSGP\b|\bUS\b|\bUSA\b|\bTW\b|\bTWN\b|\bKR\b|\bICN\b|Hong[ -]?Kong|Japan|Tokyo|Osaka|Singapore|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco|Taiwan|Taipei|Korea|Seoul)).*'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
 
@@ -302,6 +395,11 @@ rules:
   - "DOMAIN,adservice.google.com,REJECT"
   - "GEOSITE,category-ads-all,REJECT"
 
+  # 国内先直连（保国内 QUIC），其后屏蔽国外 QUIC 回退 TCP
+  - "GEOSITE,cn,DIRECT"
+  - "GEOIP,cn,DIRECT,no-resolve"
+  - "AND,((NETWORK,UDP),(DST-PORT,443)),REJECT"
+
   - "GEOSITE,category-ai-!cn,🤖 AI服务 [自选]"
   - "DOMAIN-SUFFIX,youtube.com,📺 油管专用 [自选]"
   - "DOMAIN-SUFFIX,googlevideo.com,📺 油管专用 [自选]"
@@ -315,6 +413,4 @@ rules:
   - "GEOSITE,telegram,💬 电报专用 [自选]"
   - "GEOSITE,microsoft,Ⓜ️ 微软服务 [自选]"
 
-  - "GEOSITE,cn,DIRECT"
-  - "GEOIP,cn,DIRECT,no-resolve"
   - "MATCH,🚀 默认代理 [自选]"

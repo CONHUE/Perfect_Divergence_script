@@ -21,7 +21,7 @@ function main(config) {
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.1.1";
+  var SCRIPT_VERSION = "2.2.0";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -34,6 +34,11 @@ function main(config) {
   var airportRules = Array.isArray(config["rules"]) ? config["rules"].slice() : [];
   var airportRuleProviders = (config["rule-providers"] && typeof config["rule-providers"] === "object")
     ? config["rule-providers"] : {};
+  // 私有 DNS 保留：订阅自带节点域名解析服务器/policy 不被整段覆盖冲掉
+  // （hosts 在顶层、脚本不触碰，天然保留）。
+  var originalDns = (config["dns"] && typeof config["dns"] === "object") ? config["dns"] : {};
+  var preservedProxyServerNameserver = originalDns["proxy-server-nameserver"];
+  var preservedProxyServerPolicy = originalDns["proxy-server-nameserver-policy"];
 
   // Smart 组仅 vernesong 系内核支持（JS 覆写环境拿不到内核版本，
   // 无法运行时探测，开关即正解，见顶部 USE_SMART，默认开）。
@@ -124,7 +129,7 @@ function main(config) {
 
     // 0.0.0.0:53 配合 allow-lan=false + TUN dns-hijack 在手机场景可用；
     // 桌面分享场景可评估改 127.0.0.1:53（需实测 hijack 配合），默认不改。
-    "listen": "0.0.0.0:53",
+    "listen": "0.0.0.0:1053",
 
     "prefer-h3": false,
 
@@ -132,34 +137,27 @@ function main(config) {
 
     "enhanced-mode": "fake-ip",
 
-    "fake-ip-range": "172.19.0.1/16",
+    "fake-ip-range": "198.18.0.1/16",
+
+    "fake-ip-filter-mode": "rule",
 
     "fake-ip-filter": [
-
-      "+.lan",
-      "+.local",
-      "+.localhost",
-      "+.home.arpa",
-
-      "time.*.com",
-      "time.*.gov",
-      "pool.ntp.org",
-
-      "+.push.apple.com",
-
-      "mesu.apple.com",
-      "swscan.apple.com",
-
-      "captive.apple.com",
-
-      "connectivitycheck.gstatic.com",
-
-      "connectivitycheck.android.com",
-
-      "www.msftconnecttest.com",
-
-      "www.msftncsi.com"
-
+      "DOMAIN-SUFFIX,lan,real-ip",
+      "DOMAIN-SUFFIX,local,real-ip",
+      "DOMAIN-SUFFIX,localhost,real-ip",
+      "DOMAIN-SUFFIX,home.arpa,real-ip",
+      "DOMAIN-SUFFIX,push.apple.com,real-ip",
+      "DOMAIN,mesu.apple.com,real-ip",
+      "DOMAIN,swscan.apple.com,real-ip",
+      "DOMAIN,captive.apple.com,real-ip",
+      "DOMAIN,connectivitycheck.gstatic.com,real-ip",
+      "DOMAIN,connectivitycheck.android.com,real-ip",
+      "DOMAIN,www.msftconnecttest.com,real-ip",
+      "DOMAIN,www.msftncsi.com,real-ip",
+      "DOMAIN-SUFFIX,pool.ntp.org,real-ip",
+      "GEOSITE,private,real-ip",
+      "GEOSITE,cn,real-ip",
+      "MATCH,fake-ip"
     ],
 
     "default-nameserver": [
@@ -190,8 +188,8 @@ function main(config) {
 
       "geolocation-!cn": [
 
-        "https://cloudflare-dns.com/dns-query",
-        "https://dns.google/dns-query"
+        "https://cloudflare-dns.com/dns-query#一键代理",
+        "https://dns.google/dns-query#一键代理"
 
       ]
 
@@ -214,6 +212,20 @@ function main(config) {
 
   };
 
+  // 私有 DNS 合并：订阅自带服务器排前、阿里兜底，去重。
+  (function mergePrivateDns() {
+    var preserved = Array.isArray(preservedProxyServerNameserver)
+      ? preservedProxyServerNameserver
+      : (preservedProxyServerNameserver ? [preservedProxyServerNameserver] : []);
+    var merged = preserved.concat(["https://dns.alidns.com/dns-query"])
+      .filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    config["dns"]["proxy-server-nameserver"] = merged;
+    if (preservedProxyServerPolicy && typeof preservedProxyServerPolicy === "object" &&
+        Object.keys(preservedProxyServerPolicy).length > 0) {
+      config["dns"]["proxy-server-nameserver-policy"] = preservedProxyServerPolicy;
+    }
+  })();
+
   // ================================================================
   // 4. TUN
   // ================================================================
@@ -228,7 +240,9 @@ function main(config) {
 
     "dns-hijack": [
 
-      "0.0.0.0:53"
+      "any:53",
+
+      "tcp://any:53"
 
     ],
 
@@ -264,7 +278,7 @@ function main(config) {
 
     "force-dns-mapping": true,
 
-    "override-destination": true,
+    "override-destination": false,
 
     "sniff": {
 
@@ -275,7 +289,9 @@ function main(config) {
           80,
           "8080-8880"
 
-        ]
+        ],
+
+        "override-destination": true
 
       },
 
@@ -1200,6 +1216,14 @@ function main(config) {
     // 广告 GEOSITE 拦不了 YouTube 贴片（与正片同 googlevideo 域名）。
     "__USER_RULES__",
 
+    // 国内/私有先直连（保国内 QUIC），其后屏蔽国外 QUIC 强制回退 TCP，
+    // 防节点不支持 UDP 时 QUIC 绕过代理或卡顿。
+    "GEOSITE,private,国内直连",
+    "GEOIP,private,国内直连,no-resolve",
+    "GEOSITE,cn,国内直连",
+    "GEOIP,cn,国内直连,no-resolve",
+    "AND,((NETWORK,UDP),(DST-PORT,443)),REJECT",
+
     // --------------------------------------------------------------
     // Network Test
     // --------------------------------------------------------------
@@ -1370,22 +1394,6 @@ function main(config) {
     "DOMAIN-SUFFIX,live.com,Microsoft",
 
     "GEOSITE,microsoft,Microsoft",
-
-    // --------------------------------------------------------------
-    // Private
-    // --------------------------------------------------------------
-
-    "GEOSITE,private,国内直连",
-
-    "GEOIP,private,国内直连,no-resolve",
-
-    // --------------------------------------------------------------
-    // China
-    // --------------------------------------------------------------
-
-    "GEOSITE,cn,国内直连",
-
-    "GEOIP,cn,国内直连,no-resolve",
 
     // --------------------------------------------------------------
     // Final

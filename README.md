@@ -38,13 +38,15 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 
 ### DNS
 
-- 国内域名走阿里 DoH，国外域名走 Cloudflare / Google DoH，无 fallback（避免重复并行查询）。
-- fake-ip 模式；核心服务域名写显式 DOMAIN-SUFFIX，GEOSITE 只作长尾补充，避免 geodata 未下载时静默落兜底。
+- 国内域名走阿里 DoH，国外域名走 Cloudflare / Google DoH 且经默认代理组出站（DNS 出口与流量一致防风控），无 fallback（避免重复并行查询）；节点域名解析走订阅自带私有 DNS（JS 版自动保留合并，YAML 版需手动加，见文件内注释）+ 阿里兜底。
+- fake-ip rule 模式：国内/私有/局域网/推送/NTP 域名给 real-ip，其余 fake-ip；两版 fake-ip 段、监听端口、测速地址、sniffer、NTP 已对齐。
+- sniffer 保守版：全局不覆盖目标、仅 HTTP 覆盖，TLS/QUIC 只嗅探不改写，减误判。
+- 核心服务域名写显式 DOMAIN-SUFFIX，GEOSITE 只作长尾补充，避免 geodata 未下载时静默落兜底。
 
 ### 规则
 
 - 广告域名 REJECT（显式域名 + GEOSITE category-ads-all）；与正片同域名的贴片广告域名层拦不了，误伤时按域名加直连白名单。
-- 国内域名/IP 直连，其余走一键代理兜底。
+- 国内域名/IP 直连（GEOSITE + GEOIP cn，MATCH 前），其余走一键代理兜底；国外 QUIC（UDP 443）屏蔽强制回退 TCP，国内 QUIC 不受影响。
 
 ### 自定义（JS 版文件顶部）
 
