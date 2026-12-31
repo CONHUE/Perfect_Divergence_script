@@ -56,9 +56,10 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 | `USER_ENABLE_ADS_REJECT` | 广告拦截开关 |
 | `MERGE_AIRPORT_RULES` | 是否合并订阅自带规则，默认关（整体覆盖） |
 | `USE_SMART` | smart 组开关，普通内核改 `false` 回退 url-test |
+| `USE_COLLECTDATA` | smart 学习数据收集，默认关 |
 
 YAML 版自定义直连域名：在 `rules:` 顶部按注释示例加一行 `DOMAIN-SUFFIX` 规则。
 
 ## 说明
 
-个人维护，不含推广。脚本小改攒批推送。
+通用配置，不含个人信息与推广。两个文件均为通用版，可自由分享；个性化域名请改 JS 顶部用户自定义区或 YAML 规则顶部示例。

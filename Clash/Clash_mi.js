@@ -1,48 +1,14 @@
 function main(config) {
 
   // ================================================================
-  // Clash Mi / Mihomo Perfect-Rules
-  // SCRIPT_VERSION 见下方变量；changelog：
-  //   2.0.0 单文件版：规则内联 GEOSITE/显式域名，不再依赖外部规则仓库；去个人信息
-  //   1.9.5 只有其他地区组排手动选择前面，各命名地区排手动后：近区自动>自动选择>其他地区>手动选择>日本>香港>…>国内直连
-  //   1.9.4 地区选项排到手动选择前面：近区自动>自动选择>各地区>手动选择>国内直连
-  //   1.9.3 Muse 组选项与其它组统一排序，默认近区自动
-  //   1.9.2 规则组选项按使用频率排序：近区自动>自动选择>手动选择>日本>香港>新加坡>台湾>韩国>美国>其余>国内直连
-  //   1.9.1 国内 DNS 只留阿里
-  //   1.9.0 collectdata 开启试一周 + 图标统一 QX-icons + 空订阅提示组
-  //   1.8.5 Muse 图标链接大小写修正（Claude-uni-v2）
-  //   1.8.4 Muse 组图标换 QX-icons 现成链接（Claude-uni-v2）
-  //   1.8.2 完全覆盖订阅组：订阅自带机场组全部删除，只保留脚本自建组
-  //   1.8.1 评审收尾：合并机场规则过滤机场 MATCH、Muse 图标抽常量
-  //   1.8.0 完美化：P0 边界四项、摘要日志+校验、回归测试、机场规则合并开关
-  //   1.7.x 通用化：用户自定义区、provider 兼容、地区正则防误判、组排序
-  //   1.7   smart 组（vernesong 内核）+ 近区优选 + 显式域名规则打底
-  //
-  // Architecture:
-  //
-  //   Airport Subscription
-  //          ↓
-  //   Drop All Airport Groups (full overwrite)
-  //          ↓
-  //   Dynamic Region Groups
-  //          ↓
-  //   Perfect-Rules Service Groups
-  //          ↓
-  //   Remote Rule Providers
-  //
-  // JS:
-  //   Responsible for configuration architecture
-  //
-  // GitHub Rule Providers:
-  //   Responsible for actual routing rules
-  //
+  // Clash Mi / Mihomo 通用分流覆写脚本
+  // 规则内联（显式域名 + GEOSITE），不依赖外部规则仓库。
   // ================================================================
-  // 用户自定义区（通用化 2026-12-29）：个性化域名集中在此，
-  // 换人使用时改/删这几行即可，下方逻辑不用动。按需修改。
+  // 用户自定义区：个性化域名集中在此，按需修改，下方逻辑不用动。
   // ================================================================
 
   var USER_DIRECT_DOMAINS = [];                        // 直连域名后缀，如 ["example.com"]
-  var USER_MEDIA_DOMAINS = ["twimg.com", "redgifs.com"]; // 走「媒体」组
+  var USER_MEDIA_DOMAINS = ["twimg.com"]; // 走「媒体」组
   var USER_FIXED_EXIT_DOMAINS = ["accounts.google.com", "myaccount.google.com"]; // 走「手动选择」固定出口，防自动切 IP 触发风控
   var USER_ENABLE_ADS_REJECT = true;                   // 广告拦截开关
   var USER_ADS_SUFFIXES = ["doubleclick.net", "googlesyndication.com", "googleadservices.com"];
@@ -51,9 +17,10 @@ function main(config) {
   // true=机场规则追加在脚本规则之后（MATCH 之前）、rule-providers 合并
   // 且同名 key 以脚本为准。机场规则质量不可控，默认不合并。
   var MERGE_AIRPORT_RULES = false;
+  var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.0.0";
+  var SCRIPT_VERSION = "2.1.0";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -85,10 +52,7 @@ function main(config) {
     if (USE_SMART && !forceUrlTest) {
       group.type = "smart";
       group["uselightgbm"] = true;
-      // collectdata 开启：LightGBM 才有
-      // 训练数据真学习选节点；代价写训练 CSV（上游可达 ~100MB）
-      // 耗电写盘。试一周对比断流/延迟，不行改回 false。
-      group["collectdata"] = true;
+      group["collectdata"] = USE_COLLECTDATA;
       group.interval = 300;
       group.lazy = true;
     } else {
@@ -446,10 +410,10 @@ function main(config) {
   // 订阅自带 proxy-groups 不读取、不保留：完全覆盖（见组装处）。
 
   // ================================================================
-  // 9. Perfect-Rules icon CDN
+  // 9. Icon CDN
   // ================================================================
 
-  // 图标统一 QX-icons 同源（2026-12-29，chenran71ran-oss/QX-icons
+  // 图标统一 QX-icons 同源（chenran71ran-oss/QX-icons
   // icons/clash/universal/*-uni-v2.png，逐个实测 200）；QX 无对应
   // 的组不设图标。
   var qxIconBaseURL =
@@ -1257,9 +1221,6 @@ function main(config) {
     "DOMAIN-SUFFIX,muse.ai,Muse",
 
     "DOMAIN-SUFFIX,meta.ai,Muse",
-
-    // Muse 后端域名，跟 Muse 组。
-    "DOMAIN-SUFFIX,metaaivm.com,Muse",
 
     "DOMAIN,gemini.google.com,AI",
 
