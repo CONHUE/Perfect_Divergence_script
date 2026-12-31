@@ -47,6 +47,7 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 
 - 广告域名 REJECT（显式域名 + GEOSITE category-ads-all）；与正片同域名的贴片广告域名层拦不了，误伤时按域名加直连白名单。
 - 国内域名/IP 直连（GEOSITE + GEOIP cn，MATCH 前），其余走一键代理兜底；国外 QUIC（UDP 443）屏蔽强制回退 TCP，国内 QUIC 不受影响。
+- 自动直连识别（JS 版，默认开）：自动提取订阅里的节点 server 域名与 proxy-providers 订阅域名，加 DIRECT 规则并给 real-ip，防节点域名被 fake-ip/代理绕路。不认 sni/Host 伪装域名。脚本看不到的域名（自有站点、客户端拉订阅的域名）识别不了，请在客户端本地覆写规则里加直连，不要写进分享脚本。YAML 版是静态配置，无法自动提取，需手动加行（见文件内注释）。
 
 ### 自定义（JS 版文件顶部）
 
@@ -59,6 +60,7 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 | `MERGE_AIRPORT_RULES` | 是否合并订阅自带规则，默认关（整体覆盖） |
 | `USE_SMART` | smart 组开关，默认开（需 smart 内核）；普通内核改 `false` 回退 url-test |
 | `USE_COLLECTDATA` | smart 学习数据收集，默认关 |
+| `AUTO_DIRECT_NODE_DOMAINS` | 自动提取节点/订阅域名直连，默认开 |
 
 YAML 版自定义直连域名：在 `rules:` 顶部按注释示例加一行 `DOMAIN-SUFFIX` 规则。
 

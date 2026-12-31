@@ -19,9 +19,16 @@ function main(config) {
   var MERGE_AIRPORT_RULES = false;
   var USE_SMART = true; // smart 组开关，默认开（需 smart 内核）；普通内核改 false 回退 url-test
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
+  // 自动直连识别，默认开：从订阅里自动提取节点 server 域名与
+  // proxy-providers 订阅域名，加 DIRECT 规则 + fake-ip real-ip，
+  // 防节点域名被 fake-ip/代理绕路（解析循环、变慢）。只认 server
+  // 与 provider url，不认 sni/Host 头（伪装域名直连会误伤）。
+  // 脚本看不到的域名（如自有站点、客户端拉订阅的域名）识别不了，
+  // 那类请在客户端本地覆写规则里加，不要写进分享脚本。
+  var AUTO_DIRECT_NODE_DOMAINS = true;
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.3";
+  var SCRIPT_VERSION = "2.3.0";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -39,6 +46,37 @@ function main(config) {
   var originalDns = (config["dns"] && typeof config["dns"] === "object") ? config["dns"] : {};
   var preservedProxyServerNameserver = originalDns["proxy-server-nameserver"];
   var preservedProxyServerPolicy = originalDns["proxy-server-nameserver-policy"];
+
+  // 自动直连域名提取（见顶部 AUTO_DIRECT_NODE_DOMAINS）：节点 server
+  // 域名 + proxy-providers 订阅域名。IP、局域网后缀、非法主机名跳过；
+  // 上限 200 防异常订阅灌爆规则。精确 DOMAIN 匹配，不用后缀，
+  // 防同后缀的其它子域被误直连。
+  var autoDirectDomains = [];
+  if (AUTO_DIRECT_NODE_DOMAINS) {
+    var autoDirectSeen = {};
+    function collectAutoDirect(host) {
+      if (typeof host !== "string") return;
+      host = host.trim().toLowerCase().replace(/\.$/, "");
+      if (!host || autoDirectSeen[host] || autoDirectDomains.length >= 200) return;
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host)) return;
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return;
+      if (/\.(lan|local|home\.arpa)$/.test(host) || host === "localhost") return;
+      autoDirectSeen[host] = true;
+      autoDirectDomains.push(host);
+    }
+    (Array.isArray(config["proxies"]) ? config["proxies"] : []).forEach(function (proxy) {
+      if (proxy) collectAutoDirect(proxy.server);
+    });
+    var providersForAuto = (config["proxy-providers"] && typeof config["proxy-providers"] === "object")
+      ? config["proxy-providers"] : {};
+    Object.keys(providersForAuto).forEach(function (key) {
+      var url = providersForAuto[key] && providersForAuto[key].url;
+      if (typeof url === "string") {
+        var m = url.match(/^[a-z][a-z0-9+.-]*:\/\/([^\/:?#@]+)/i);
+        if (m) collectAutoDirect(m[1]);
+      }
+    });
+  }
 
   // Smart 组仅 vernesong 系内核支持（JS 覆写环境拿不到内核版本，
   // 无法运行时探测，开关即正解，见顶部 USE_SMART，默认开）。
@@ -158,7 +196,7 @@ function main(config) {
       "time.apple.com",
       "geosite:private",
       "geosite:cn"
-    ],
+    ].concat(autoDirectDomains),
 
     "default-nameserver": [
 
@@ -1408,7 +1446,8 @@ function main(config) {
   ];
 
   // 展开用户自定义规则（保持原顺序位置）
-  var userRules = USER_DIRECT_DOMAINS.map(function (d) { return "DOMAIN-SUFFIX," + d + ",DIRECT"; })
+  var userRules = autoDirectDomains.map(function (d) { return "DOMAIN," + d + ",DIRECT"; })
+    .concat(USER_DIRECT_DOMAINS.map(function (d) { return "DOMAIN-SUFFIX," + d + ",DIRECT"; }))
     .concat(USER_MEDIA_DOMAINS.map(function (d) { return "DOMAIN-SUFFIX," + d + ",媒体"; }))
     .concat(USER_ENABLE_ADS_REJECT
       ? USER_ADS_SUFFIXES.map(function (d) { return "DOMAIN-SUFFIX," + d + ",REJECT"; })
@@ -1550,6 +1589,7 @@ function main(config) {
       groups: (config["proxy-groups"] || []).length,
       rules: (config["rules"] || []).length,
       providers: proxyProviders.length,
+      autoDirect: autoDirectDomains.length,
       droppedGroups: droppedGroupCount,
       droppedRules: droppedRuleCount,
       warnings: warnings.length
