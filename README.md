@@ -62,6 +62,16 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 
 YAML 版自定义直连域名：在 `rules:` 顶部按注释示例加一行 `DOMAIN-SUFFIX` 规则。
 
+### 自有域名本地直连
+
+通用脚本看不到你的自有站点域名（它不在订阅配置里），无法自动识别。若自有站点打开变慢、或出现 400「普通 HTTP 请求被发送到了 HTTPS 端口」类错误，多半是该域名被走了代理节点。在客户端本地覆写规则里加一行直连即可（不要写进分享脚本，避免公开个人域名）：
+
+```text
+DOMAIN-SUFFIX,example.com,DIRECT
+```
+
+把 `example.com` 换成自己的域名后缀，保存后更新订阅/重启内核生效。JS 版自用副本也可填顶部 `USER_DIRECT_DOMAINS = ["example.com"]`，效果相同；分享前记得清空。
+
 ## 说明
 
 通用配置，不含个人信息与推广。两个文件均为通用版，可自由分享；个性化域名请改 JS 顶部用户自定义区或 YAML 规则顶部示例。
