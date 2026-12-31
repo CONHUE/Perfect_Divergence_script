@@ -21,7 +21,7 @@ function main(config) {
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.0";
+  var SCRIPT_VERSION = "2.2.1";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -139,25 +139,24 @@ function main(config) {
 
     "fake-ip-range": "198.18.0.1/16",
 
-    "fake-ip-filter-mode": "rule",
+    "fake-ip-filter-mode": "blacklist",
 
     "fake-ip-filter": [
-      "DOMAIN-SUFFIX,lan,real-ip",
-      "DOMAIN-SUFFIX,local,real-ip",
-      "DOMAIN-SUFFIX,localhost,real-ip",
-      "DOMAIN-SUFFIX,home.arpa,real-ip",
-      "DOMAIN-SUFFIX,push.apple.com,real-ip",
-      "DOMAIN,mesu.apple.com,real-ip",
-      "DOMAIN,swscan.apple.com,real-ip",
-      "DOMAIN,captive.apple.com,real-ip",
-      "DOMAIN,connectivitycheck.gstatic.com,real-ip",
-      "DOMAIN,connectivitycheck.android.com,real-ip",
-      "DOMAIN,www.msftconnecttest.com,real-ip",
-      "DOMAIN,www.msftncsi.com,real-ip",
-      "DOMAIN-SUFFIX,pool.ntp.org,real-ip",
-      "GEOSITE,private,real-ip",
-      "GEOSITE,cn,real-ip",
-      "MATCH,fake-ip"
+      "+.lan",
+      "+.local",
+      "localhost",
+      "+.home.arpa",
+      "+.push.apple.com",
+      "mesu.apple.com",
+      "swscan.apple.com",
+      "captive.apple.com",
+      "connectivitycheck.gstatic.com",
+      "connectivitycheck.android.com",
+      "www.msftconnecttest.com",
+      "www.msftncsi.com",
+      "+.pool.ntp.org",
+      "geosite:private",
+      "geosite:cn"
     ],
 
     "default-nameserver": [
