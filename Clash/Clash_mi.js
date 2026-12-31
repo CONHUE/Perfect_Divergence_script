@@ -21,7 +21,7 @@ function main(config) {
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.1";
+  var SCRIPT_VERSION = "2.2.2";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -185,7 +185,7 @@ function main(config) {
 
       ],
 
-      "geolocation-!cn": [
+      "geosite:geolocation-!cn": [
 
         "https://cloudflare-dns.com/dns-query#一键代理",
         "https://dns.google/dns-query#一键代理"
@@ -1482,6 +1482,9 @@ function main(config) {
       if (gr && gr.name) validGroupNames[gr.name] = true;
     });
     Object.keys(builtinTargets).forEach(function (k) { validGroupNames[k] = true; });
+    config["proxies"].forEach(function (pr) {
+      if (pr && pr.name) validGroupNames[pr.name] = true;
+    });
     var rulesBefore = config["rules"].length;
     config["rules"] = config["rules"].filter(function (rule) {
       if (typeof rule !== "string") return true;
