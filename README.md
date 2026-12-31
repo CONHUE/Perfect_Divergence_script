@@ -55,7 +55,7 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 | `USER_FIXED_EXIT_DOMAINS` | 走「手动选择」固定出口的域名 |
 | `USER_ENABLE_ADS_REJECT` | 广告拦截开关 |
 | `MERGE_AIRPORT_RULES` | 是否合并订阅自带规则，默认关（整体覆盖） |
-| `USE_SMART` | smart 组开关，普通内核改 `false` 回退 url-test |
+| `USE_SMART` | smart 组开关，默认开（需 smart 内核）；普通内核改 `false` 回退 url-test |
 | `USE_COLLECTDATA` | smart 学习数据收集，默认关 |
 
 YAML 版自定义直连域名：在 `rules:` 顶部按注释示例加一行 `DOMAIN-SUFFIX` 规则。

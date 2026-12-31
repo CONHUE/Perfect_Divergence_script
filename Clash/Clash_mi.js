@@ -17,10 +17,11 @@ function main(config) {
   // true=机场规则追加在脚本规则之后（MATCH 之前）、rule-providers 合并
   // 且同名 key 以脚本为准。机场规则质量不可控，默认不合并。
   var MERGE_AIRPORT_RULES = false;
+  var USE_SMART = true; // smart 组开关，默认开（需 smart 内核）；普通内核改 false 回退 url-test
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.1.0";
+  var SCRIPT_VERSION = "2.1.1";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -34,12 +35,8 @@ function main(config) {
   var airportRuleProviders = (config["rule-providers"] && typeof config["rule-providers"] === "object")
     ? config["rule-providers"] : {};
 
-  // Smart 内核开关：smart 组仅 vernesong 系内核支持（JS 覆写环境拿不到
-  // 内核版本，无法运行时探测，开关即正解）。smart 内核默认 true；
-  // 分享给未知内核请改 false 回退 url-test，兼容所有 mihomo。
-
-  var USE_SMART = true;
-
+  // Smart 组仅 vernesong 系内核支持（JS 覆写环境拿不到内核版本，
+  // 无法运行时探测，开关即正解，见顶部 USE_SMART，默认开）。
   // forceUrlTest：仅当组实际带 use（proxy-providers）时回退 url-test——
   // smart+use 的 provider 节点延迟探测未经实机验证；纯 proxies 的组
   // 即使订阅里有 provider 也保持 smart。
