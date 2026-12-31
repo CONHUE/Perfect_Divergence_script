@@ -21,14 +21,14 @@ function main(config) {
   var USE_COLLECTDATA = false; // smart 学习数据收集，默认关（写盘耗电），需要时改 true
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.2";
+  var SCRIPT_VERSION = "2.2.3";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
   // Muse 组图标：QX-icons 仓库现成 Clash 图标（Muse from Meta，
   // 512px），来源 chenran71ran-oss/QX-icons icons/clash/universal。
-  var CLAUDE_ICON_URL =
-    "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/Claude-uni-v2.png";
+  var CLAUDE_ICON_URL = RULE_MIRROR_BASE +
+    "chenran71ran-oss/QX-icons@main/icons/clash/universal/Claude-uni-v2.png";
 
   // 合并开关用：先存机场原始规则，覆盖前捕获。
   var airportRules = Array.isArray(config["rules"]) ? config["rules"].slice() : [];
@@ -127,9 +127,9 @@ function main(config) {
 
     "enable": true,
 
-    // 0.0.0.0:53 配合 allow-lan=false + TUN dns-hijack 在手机场景可用；
-    // 桌面分享场景可评估改 127.0.0.1:53（需实测 hijack 配合），默认不改。
-    "listen": "0.0.0.0:1053",
+    // 只监听本机：allow-lan 不管 DNS 端口，0.0.0.0 会暴露到局域网；
+    // TUN dns-hijack 在内核内转发，不依赖对外监听。
+    "listen": "127.0.0.1:1053",
 
     "prefer-h3": false,
 
@@ -155,6 +155,7 @@ function main(config) {
       "www.msftconnecttest.com",
       "www.msftncsi.com",
       "+.pool.ntp.org",
+      "time.apple.com",
       "geosite:private",
       "geosite:cn"
     ],
@@ -171,6 +172,8 @@ function main(config) {
 
     ],
 
+    // 国外 DoH 经「一键代理」出站；若该组选 DIRECT，国外 DoH 可能不可达，
+    // 届时国外域名解析会失败——选直连前知晓此权衡。
     "nameserver-policy": {
 
       "geosite:cn": [
@@ -212,16 +215,41 @@ function main(config) {
   };
 
   // 私有 DNS 合并：订阅自带服务器排前、阿里兜底，去重。
+  // 订阅 policy/服务器的 #组名 若指向已被覆盖删除的机场组，mihomo 会把
+  // 不存在的代理名当网卡名，查询走错出口；只保留脚本自建组/DIRECT/RULES，
+  // 其余剥掉 #组名（保留 &ecs 等参数），服务器本身仍保留。
   (function mergePrivateDns() {
-    var preserved = Array.isArray(preservedProxyServerNameserver)
+    var allowedDnsProxy = { "一键代理": true, "手动选择": true, "近区自动": true,
+      "自动选择": true, "国内直连": true, "DIRECT": true, "RULES": true };
+    function sanitizeDnsServer(v) {
+      if (typeof v !== "string") return v;
+      var hash = v.indexOf("#");
+      if (hash < 0) return v;
+      var base = v.slice(0, hash);
+      var params = v.slice(hash + 1).split("&").filter(function (p) { return p; });
+      if (params.length && params[0].indexOf("=") < 0 && !allowedDnsProxy[params[0]]) {
+        params.shift();
+      }
+      return params.length ? base + "#" + params.join("&") : base;
+    }
+    var preserved = (Array.isArray(preservedProxyServerNameserver)
       ? preservedProxyServerNameserver
-      : (preservedProxyServerNameserver ? [preservedProxyServerNameserver] : []);
+      : (preservedProxyServerNameserver ? [preservedProxyServerNameserver] : []))
+      .map(sanitizeDnsServer);
     var merged = preserved.concat(["https://dns.alidns.com/dns-query"])
       .filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     config["dns"]["proxy-server-nameserver"] = merged;
-    if (preservedProxyServerPolicy && typeof preservedProxyServerPolicy === "object" &&
-        Object.keys(preservedProxyServerPolicy).length > 0) {
-      config["dns"]["proxy-server-nameserver-policy"] = preservedProxyServerPolicy;
+    if (preservedProxyServerPolicy && typeof preservedProxyServerPolicy === "object") {
+      var policy = {};
+      Object.keys(preservedProxyServerPolicy).forEach(function (key) {
+        var val = preservedProxyServerPolicy[key];
+        var list = (Array.isArray(val) ? val : [val]).map(sanitizeDnsServer)
+          .filter(function (v) { return v; });
+        if (list.length) policy[key] = list;
+      });
+      if (Object.keys(policy).length > 0) {
+        config["dns"]["proxy-server-nameserver-policy"] = policy;
+      }
     }
   })();
 
@@ -233,7 +261,7 @@ function main(config) {
 
     "enable": true,
 
-    "device": "Clash Mi",
+    "device": "ClashMi",
 
     "stack": "mixed",
 
@@ -355,7 +383,7 @@ function main(config) {
 
   // 信息节点（流量/到期/官网）不是真节点，不进自动池与地区组。
   function isInfoNode(name) {
-    return /剩余|到期|过期|已用|总流量|官网|订阅地址|更新订阅|公告|客服|加群|网址|expire|traffic|remaining|official\s*site/i.test(String(name));
+    return /剩余|到期|过期|已用|总流量|官网|订阅地址|更新订阅|公告|客服|加群|网址|expire|traffic\s*(剩余|reset|info|:|：)|remaining|official\s*site/i.test(String(name));
   }
 
   // proxy-providers：节点由内核运行时载入，脚本枚举不到；有 provider 时
@@ -374,8 +402,7 @@ function main(config) {
    "Muse","⚠️订阅为空","近区自动","自动选择","香港","台湾","日本","新加坡","韩国","美国",
    "加拿大","英国","德国","法国","荷兰","澳大利亚","印度","俄罗斯","巴西",
    "土耳其","阿联酋","南非","西班牙","意大利","波兰","瑞士","瑞典","芬兰",
-   "其他地区","DIRECT","REJECT","GLOBAL"].forEach(function (n) { reservedGroupNames[n] = true; });
-  var renamedNodes = {};
+   "其他地区","DIRECT","REJECT","REJECT-DROP","PASS","COMPATIBLE","GLOBAL"].forEach(function (n) { reservedGroupNames[n] = true; });
   // 已有节点名 + 已重命名新名都参与冲突检查：已有「香港·节点」时
   // 「香港」改名须避开它，否则会被去重丢弃、丢真实节点。
   var existingNames = {};
@@ -387,8 +414,6 @@ function main(config) {
       var renamed = proxy.name + "·节点";
       var suffix = 2;
       while (reservedGroupNames[renamed] || existingNames[renamed]) { renamed = proxy.name + "·节点" + suffix; suffix++; }
-      // 只记录首个同名节点：去重保留第一个，组引用同步指向它才一致。
-      if (!renamedNodes[proxy.name]) renamedNodes[proxy.name] = renamed;
       existingNames[renamed] = true;
       proxy.name = renamed;
     }
@@ -428,8 +453,8 @@ function main(config) {
   // 图标统一 QX-icons 同源（chenran71ran-oss/QX-icons
   // icons/clash/universal/*-uni-v2.png，逐个实测 200）；QX 无对应
   // 的组不设图标。
-  var qxIconBaseURL =
-    "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/";
+  var qxIconBaseURL = RULE_MIRROR_BASE +
+    "chenran71ran-oss/QX-icons@main/icons/clash/universal/";
 
   var groupIcons = {
 
@@ -475,23 +500,6 @@ function main(config) {
     "媒体": qxIconBaseURL + "Emby-uni-v2.png",
 
     "Muse": CLAUDE_ICON_URL,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    "芬兰": "Other.png"
 
   };
 
@@ -1201,7 +1209,7 @@ function main(config) {
 
     "DOMAIN-SUFFIX,local,DIRECT",
 
-    "DOMAIN-SUFFIX,localhost,DIRECT",
+    "DOMAIN,localhost,DIRECT",
 
     "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
 
@@ -1301,9 +1309,6 @@ function main(config) {
 
     "DOMAIN-SUFFIX,githubusercontent.com,GitHub",
 
-    "DOMAIN-SUFFIX,githubassets.com,GitHub",
-
-    "DOMAIN-SUFFIX,githubusercontent.com,GitHub",
     "DOMAIN-SUFFIX,githubassets.com,GitHub",
 
     // --------------------------------------------------------------

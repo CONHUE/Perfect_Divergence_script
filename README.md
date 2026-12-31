@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 ### DNS
 
 - 国内域名走阿里 DoH，国外域名走 Cloudflare / Google DoH 且经默认代理组出站（DNS 出口与流量一致防风控），无 fallback（避免重复并行查询）；节点域名解析走订阅自带私有 DNS（JS 版自动保留合并，YAML 版需手动加，见文件内注释）+ 阿里兜底。
-- fake-ip blacklist 模式（兼容客户端追加的 *.lan 等默认条目）：国内/私有/局域网/推送/NTP 域名给 real-ip，其余 fake-ip；两版 fake-ip 段、监听端口、测速地址、sniffer、NTP 已对齐。
+- fake-ip blacklist 模式（兼容客户端追加的 *.lan 等默认条目）：国内/私有/局域网/推送/NTP 域名给 real-ip，其余 fake-ip；两版 fake-ip 段、监听端口、测速地址、sniffer、NTP 已对齐。DNS 只监听 127.0.0.1，不暴露局域网。若默认代理组选 DIRECT，国外 DoH 可能不可达、国外域名解析会失败。
 - sniffer 保守版：全局不覆盖目标、仅 HTTP 覆盖，TLS/QUIC 只嗅探不改写，减误判。
 - 核心服务域名写显式 DOMAIN-SUFFIX，GEOSITE 只作长尾补充，避免 geodata 未下载时静默落兜底。
 

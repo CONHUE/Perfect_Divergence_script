@@ -26,6 +26,7 @@ profile:
 
 tun:
   enable: true
+  device: ClashMi
   stack: mixed
   auto-route: true
   auto-detect-interface: true
@@ -37,7 +38,7 @@ tun:
 
 dns:
   enable: true
-  listen: 0.0.0.0:1053
+  listen: 127.0.0.1:1053
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
@@ -56,6 +57,7 @@ dns:
     - "www.msftconnecttest.com"
     - "www.msftncsi.com"
     - "+.pool.ntp.org"
+    - "time.apple.com"
     - "geosite:private"
     - "geosite:cn"
   default-nameserver:
@@ -251,7 +253,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     exclude-type: "Direct"
-    exclude-filter: "(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website"
+    exclude-filter: "(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
     tolerance: 120
@@ -269,7 +271,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇭🇰|香港|港|\bHK\b|\bHKG\b|Hong[ -]?Kong'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -283,7 +285,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇯🇵|日本|日|\bJP\b|\bJPN\b|Japan|Tokyo|Osaka'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -297,7 +299,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇸🇬|新加坡|新国|\bSG\b|\bSGP\b|Singapore'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -311,7 +313,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇺🇸|美国|美|\bUS\b|\bUSA\b|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -325,7 +327,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇹🇼|台湾|台|\bTW\b|\bTWN\b|Taiwan|Taipei'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -340,7 +342,7 @@ proxy-groups:
     type: url-test
     include-all-proxies: true
     filter: '(?i)🇰🇷|韩国|韓國|\bKR\b|\bICN\b|Korea|Seoul'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
     exclude-type: "Direct"
     url: "https://www.gstatic.com/generate_204"
     interval: 300
@@ -356,6 +358,7 @@ proxy-groups:
   # 除香港 / 日本 / 新加坡 / 美国 / 台湾之外，
   # 其它所有代理节点自动进入此组。
   #
+  # mihomo 用 Go RE2，不支持负向前瞻，故 filter 全收 + exclude-filter 排除已知地区。
   # 这样无论机场出现德国、加拿大、英国、越南、印度，
   # 还是未来出现法国、荷兰、澳大利亚、巴西等节点，
   # 都不需要再次修改配置。
@@ -364,8 +367,8 @@ proxy-groups:
   - name: "🌍 其他地区 [系统]"
     type: select
     include-all-proxies: true
-    filter: '(?i)^(?!.*(?:🇭🇰|🇯🇵|🇸🇬|🇺🇸|🇹🇼|🇰🇷|香港|日本|新加坡|美国|台湾|韩国|\bHK\b|\bHKG\b|\bJP\b|\bJPN\b|\bSG\b|\bSGP\b|\bUS\b|\bUSA\b|\bTW\b|\bTWN\b|\bKR\b|\bICN\b|Hong[ -]?Kong|Japan|Tokyo|Osaka|Singapore|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco|Taiwan|Taipei|Korea|Seoul)).*'
-    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic|expire|expired|subscription|reset|official|website'
+    filter: '.*'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website|🇭🇰|🇯🇵|🇸🇬|🇺🇸|🇹🇼|🇰🇷|香港|日本|新加坡|美国|台湾|韩国|\bHK\b|\bHKG\b|\bJP\b|\bJPN\b|\bSG\b|\bSGP\b|\bUS\b|\bUSA\b|\bTW\b|\bTWN\b|\bKR\b|\bICN\b|Hong[ -]?Kong|Japan|Tokyo|Osaka|Singapore|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco|Taiwan|Taipei|Korea|Seoul'
     exclude-type: "Direct"
 
 
