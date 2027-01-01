@@ -4,8 +4,8 @@ Clash / Mihomo 分流覆写配置，只维护两个文件，二选一使用：
 
 | 文件 | 适用 | 说明 |
 | --- | --- | --- |
-| [`Clash/Clash_mi.js`](./Clash/Clash_mi.js) | ClashBox / Clash Mi，smart 内核 | 覆写脚本：动态地区组、近区自动、业务组统一排序，完全覆盖订阅自带组 |
-| [`Clash/Clash_merge.yaml`](./Clash/Clash_merge.yaml) | Clash Verge 等，普通 mihomo 内核 | 静态覆写配置：地区组 + 业务组，完整粘贴到全局扩展覆写配置 |
+| [`Clash/Clash_mi.js`](./Clash/Clash_mi.js) | ClashBox / Clash Mi，smart 内核 | 覆写脚本：动态地区组、运营商组、近区自动、业务组统一排序，完全覆盖订阅自带组 |
+| [`Clash/Clash_merge.yaml`](./Clash/Clash_merge.yaml) | Clash Verge 等，普通 mihomo 内核 | 静态覆写配置：地区组 + 运营商组 + 业务组，完整粘贴到全局扩展覆写配置 |
 
 规则全部内联（显式域名 + GEOSITE），不依赖外部规则仓库；geodata 由 MetaCubeX/meta-rules-dat 经 jsdelivr 镜像每日自动更新。
 
@@ -29,8 +29,10 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 
 ### 规则组（JS 版）
 
-- 顺序：一键代理 > 手动选择 > 近区自动 > 自动选择 > Muse > AI > YouTube > 媒体 > Google > GitHub > Telegram > Netflix > Spotify > TikTok > Steam > Apple > Microsoft > 地区组 > 网络检测 > 国内直连。
-- 每组选项顺序：近区自动 > 自动选择 > 其他地区 > 手动选择 > 日本 > 香港 > 新加坡 > 台湾 > 韩国 > 美国 > 其余命名地区 > 国内直连，默认近区自动。
+- 顺序：一键代理 > 手动选择 > 近区自动 > 自动选择 > Muse > AI > YouTube > 媒体 > Google > GitHub > Telegram > Netflix > Spotify > TikTok > Steam > Apple > Microsoft > 运营商组 > 地区组 > 网络检测 > 国内直连。
+- 每组选项顺序：近区自动 > 自动选择 > 其他地区 > 手动选择 > 中国移动 > 中国联通 > 中国电信 > 日本 > 香港 > 新加坡 > 台湾 > 韩国 > 美国 > 其余命名地区 > 国内直连，默认近区自动。
+- 运营商组：按节点名识别移动/联通/电信（中文名、China Mobile/Unicom/Telecom、CMCC/CUCC/CTCC 等缩写，借鉴 DustinWin/BestCF 与 Sub-Store carriers 正则），无对应节点不建组、不进选项；与地区组不互斥，同一节点可同时进两组。YAML 版靠 filter 静态识别，无节点时需手动删组及对应选项。
+- 图标：每组均有图标，QX-icons universal 为主，缺项（Steam/Apple/Microsoft/地区等）补 Koolson/Qure，运营商用 Orz-3/mini 客服号图标（10086/10010/10000），均经同一 jsdelivr 镜像基址；荷兰/西班牙/意大利/波兰/瑞士/瑞典无专属图标，用 Qure EU 通用图标，阿联酋/南非用 Asia/Africa Map。
 - 近区自动：香港/台湾/日本/新加坡/韩国节点（及运营商命名节点）组成的 smart 池，tolerance 120 防频繁切换。
 - 其他地区：认不出的地区节点兜底组。
 - 手动选择：全组共用的单节点固定出口，账号登录类域名默认走这里防自动切 IP 触发风控，选稳一个节点后别再动。
@@ -59,6 +61,7 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 | `MERGE_AIRPORT_RULES` | 是否合并订阅自带规则，默认关（整体覆盖） |
 | `USE_SMART` | smart 组开关，默认开（需 smart 内核）；普通内核改 `false` 回退 url-test |
 | `USE_COLLECTDATA` | smart 学习数据收集，默认关 |
+| `LOG_LEVEL` | 日志级别，默认 `error` 只看严重错误；`info` 看连接/规则命中，`debug` 排查时临时开（应用层覆写可能盖过脚本） |
 
 YAML 版自定义直连域名：在 `rules:` 顶部按注释示例加一行 `DOMAIN-SUFFIX` 规则。
 

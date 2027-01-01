@@ -1,7 +1,10 @@
 # Clash / Mihomo 覆写配置（YAML 版）
 # 适用：Clash Verge 等支持全局扩展覆写配置的客户端，完整粘贴后保存。
-# 与 Clash_mi.js 二选一：JS 版功能更全（smart/近区自动/动态地区组），
-# YAML 版为静态组，兼容普通 mihomo 内核。规则全部内联，不依赖外部规则仓库。
+# 与 Clash_mi.js 二选一：JS 版功能更全（smart/近区自动/动态地区与运营商组），
+# YAML 版为静态组（运营商组靠 filter 识别、无节点时需手动删组），
+# 兼容普通 mihomo 内核。规则全部内联，不依赖外部规则仓库。
+# 图标同 JS 版来源：QX-icons universal 为主，缺项 Koolson/Qure，
+# 运营商 Orz-3/mini 客服号图标，均经 jsdelivr 镜像。
 
 mixed-port: 7890
 ipv6: false
@@ -111,8 +114,12 @@ proxy-groups:
 
   - name: "🚀 默认代理 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/GlobalSpeed-uni-v2.png"
     proxies:
       - "♻️ 自动选择 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
@@ -124,8 +131,12 @@ proxy-groups:
 
   - name: "🤖 AI服务 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/ChatGPT-uni-v2.png"
     proxies:
       - "🇺🇸 美国节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
@@ -137,8 +148,12 @@ proxy-groups:
 
   - name: "📺 油管专用 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/YouTube-uni-v2.png"
     proxies:
       - "🇭🇰 香港节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
@@ -150,8 +165,12 @@ proxy-groups:
 
   - name: "🎬 流媒体 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/Emby-uni-v2.png"
     proxies:
       - "🇺🇸 美国节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
@@ -163,8 +182,12 @@ proxy-groups:
 
   - name: "💬 电报专用 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/Telegram-uni-v2.png"
     proxies:
       - "🇭🇰 香港节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
@@ -176,8 +199,12 @@ proxy-groups:
 
   - name: "Ⓜ️ 微软服务 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png"
     proxies:
       - "🇯🇵 日本节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
@@ -189,8 +216,12 @@ proxy-groups:
 
   - name: "🍎 苹果服务 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png"
     proxies:
       - "🇭🇰 香港节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
@@ -202,8 +233,12 @@ proxy-groups:
 
   - name: "🔍 谷歌服务 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/Google-uni-v2.png"
     proxies:
       - "🇺🇸 美国节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇭🇰 香港节点 [系统]"
@@ -215,8 +250,12 @@ proxy-groups:
 
   - name: "💰 币圈专用 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cryptocurrency.png"
     proxies:
       - "🇭🇰 香港节点 [系统]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "🇸🇬 新加坡节点 [系统]"
       - "🇯🇵 日本节点 [系统]"
       - "🇺🇸 美国节点 [系统]"
@@ -228,8 +267,12 @@ proxy-groups:
 
   - name: "🖥️ 软件分流 [自选]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Game.png"
     proxies:
       - "🚀 默认代理 [自选]"
+      - "📱 中国移动 [系统]"
+      - "📱 中国联通 [系统]"
+      - "📱 中国电信 [系统]"
       - "♻️ 自动选择 [系统]"
       - "🇭🇰 香港节点 [系统]"
       - "🇯🇵 日本节点 [系统]"
@@ -246,11 +289,13 @@ proxy-groups:
 
   - name: "🌐 全部节点 [系统]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png"
     include-all-proxies: true
     exclude-type: "Direct"
 
   - name: "♻️ 自动选择 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/chenran71ran-oss/QX-icons@main/icons/clash/universal/Speedtest-uni-v2.png"
     include-all-proxies: true
     exclude-type: "Direct"
     exclude-filter: "(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website"
@@ -263,12 +308,66 @@ proxy-groups:
     lazy: true
 
 
+
+  # ==========================================================
+  # 运营商节点（借鉴 DustinWin/BestCF 按 CMCC/CUCC/CTCC 分组、
+  # Sub-Store carriers 正则：按节点名 filter 识别。静态 YAML 无法
+  # 按有无节点动态增删组：订阅无某运营商节点时，该组为空，
+  # 请删掉该组及各业务组里对应选项。JS 版无此限制，自动增删。
+  # ==========================================================
+
+  - name: "📱 中国移动 [系统]"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/10086.png"
+    include-all-proxies: true
+    filter: '(?i)中国移动|移動|移动|China[ ]?Mobile|\bCMCC\b|\bCMI\b|\bCM\b'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
+    exclude-type: "Direct"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
+    lazy: true
+
+  - name: "📱 中国联通 [系统]"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/10010.png"
+    include-all-proxies: true
+    filter: '(?i)中国联通|聯通|联通|China[ ]?Unicom|Unicom|\bCUCC\b|\bCUG\b|\bCU\b|\b9929\b|\b4837\b'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
+    exclude-type: "Direct"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
+    lazy: true
+
+  - name: "📱 中国电信 [系统]"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Orz-3/mini@master/Color/10000.png"
+    include-all-proxies: true
+    filter: '(?i)中国电信|電信|电信|China[ ]?Telecom|Telecom|\bCTCC\b|\bCN2\b|\bCT\b'
+    exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
+    exclude-type: "Direct"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 120
+    max-failed-times: 3
+    expected-status: 204
+    timeout: 5000
+    lazy: true
+
   # ==========================================================
   # 地区节点
   # ==========================================================
 
   - name: "🇭🇰 香港节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
     include-all-proxies: true
     filter: '(?i)🇭🇰|香港|港|\bHK\b|\bHKG\b|Hong[ -]?Kong'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -283,6 +382,7 @@ proxy-groups:
 
   - name: "🇯🇵 日本节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
     include-all-proxies: true
     filter: '(?i)🇯🇵|日本|日|\bJP\b|\bJPN\b|Japan|Tokyo|Osaka'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -297,6 +397,7 @@ proxy-groups:
 
   - name: "🇸🇬 新加坡节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png"
     include-all-proxies: true
     filter: '(?i)🇸🇬|新加坡|新国|\bSG\b|\bSGP\b|Singapore'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -311,6 +412,7 @@ proxy-groups:
 
   - name: "🇺🇸 美国节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png"
     include-all-proxies: true
     filter: '(?i)🇺🇸|美国|美|\bUS\b|\bUSA\b|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -325,6 +427,7 @@ proxy-groups:
 
   - name: "🇹🇼 台湾节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png"
     include-all-proxies: true
     filter: '(?i)🇹🇼|台湾|台|\bTW\b|\bTWN\b|Taiwan|Taipei'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -340,6 +443,7 @@ proxy-groups:
 
   - name: "🇰🇷 韩国节点 [系统]"
     type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Korea.png"
     include-all-proxies: true
     filter: '(?i)🇰🇷|韩国|韓國|\bKR\b|\bICN\b|Korea|Seoul'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website'
@@ -366,6 +470,7 @@ proxy-groups:
 
   - name: "🌍 其他地区 [系统]"
     type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Global.png"
     include-all-proxies: true
     filter: '.*'
     exclude-filter: '(?i)官网|流量|剩余|到期|过期|套餐|订阅|重置|traffic\s*(reset|info|:|：)|expire|expired|subscription|reset|official|website|🇭🇰|🇯🇵|🇸🇬|🇺🇸|🇹🇼|🇰🇷|香港|日本|新加坡|美国|台湾|韩国|\bHK\b|\bHKG\b|\bJP\b|\bJPN\b|\bSG\b|\bSGP\b|\bUS\b|\bUSA\b|\bTW\b|\bTWN\b|\bKR\b|\bICN\b|Hong[ -]?Kong|Japan|Tokyo|Osaka|Singapore|United[ -]?States|America|Los[ -]?Angeles|New[ -]?York|San[ -]?Francisco|Taiwan|Taipei|Korea|Seoul'

@@ -22,7 +22,7 @@ function main(config) {
   var LOG_LEVEL = "error"; // 日志级别：error 只看严重错误（默认）；info 看连接/规则命中；warning 只看故障；debug 排查时临时开
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.5";
+  var SCRIPT_VERSION = "2.2.6";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -403,6 +403,7 @@ function main(config) {
    "Muse","⚠️订阅为空","近区自动","自动选择","香港","台湾","日本","新加坡","韩国","美国",
    "加拿大","英国","德国","法国","荷兰","澳大利亚","印度","俄罗斯","巴西",
    "土耳其","阿联酋","南非","西班牙","意大利","波兰","瑞士","瑞典","芬兰",
+   "中国移动","中国联通","中国电信",
    "其他地区","DIRECT","REJECT","REJECT-DROP","PASS","COMPATIBLE","GLOBAL"].forEach(function (n) { reservedGroupNames[n] = true; });
   // 已有节点名 + 已重命名新名都参与冲突检查：已有「香港·节点」时
   // 「香港」改名须避开它，否则会被去重丢弃、丢真实节点。
@@ -451,11 +452,17 @@ function main(config) {
   // 9. Icon CDN
   // ================================================================
 
-  // 图标统一 QX-icons 同源（chenran71ran-oss/QX-icons
-  // icons/clash/universal/*-uni-v2.png，逐个实测 200）；QX 无对应
-  // 的组不设图标。
+  // 图标同镜像基址：QX-icons universal 为主（chenran71ran-oss/QX-icons
+  // icons/clash/universal/*-uni-v2.png）；该目录无 Steam/Apple/Microsoft、
+  // 地区与运营商图标，缺项补 Koolson/Qure IconSet/Color（经典策略组
+  // 图标集），运营商用 Orz-3/mini 的客服号图标 10086/10010/10000。
+  // 全部文件名经仓库清单核对、jsdelivr URL 逐个实测可达。
   var qxIconBaseURL = RULE_MIRROR_BASE +
     "chenran71ran-oss/QX-icons@main/icons/clash/universal/";
+  var qureIconBaseURL = RULE_MIRROR_BASE +
+    "Koolson/Qure@master/IconSet/Color/";
+  var orzIconBaseURL = RULE_MIRROR_BASE +
+    "Orz-3/mini@master/Color/";
 
   var groupIcons = {
 
@@ -501,6 +508,72 @@ function main(config) {
     "媒体": qxIconBaseURL + "Emby-uni-v2.png",
 
     "Muse": CLAUDE_ICON_URL,
+
+    "Steam": qureIconBaseURL + "Steam.png",
+
+    "Apple": qureIconBaseURL + "Apple.png",
+
+    "Microsoft": qureIconBaseURL + "Microsoft.png",
+
+    "中国移动": orzIconBaseURL + "10086.png",
+
+    "中国联通": orzIconBaseURL + "10010.png",
+
+    "中国电信": orzIconBaseURL + "10000.png",
+
+    "日本": qureIconBaseURL + "Japan.png",
+
+    "香港": qureIconBaseURL + "Hong_Kong.png",
+
+    "新加坡": qureIconBaseURL + "Singapore.png",
+
+    "台湾": qureIconBaseURL + "Taiwan.png",
+
+    "韩国": qureIconBaseURL + "Korea.png",
+
+    "美国": qureIconBaseURL + "United_States.png",
+
+    "加拿大": qureIconBaseURL + "Canada.png",
+
+    "英国": qureIconBaseURL + "United_Kingdom.png",
+
+    "德国": qureIconBaseURL + "Germany.png",
+
+    "法国": qureIconBaseURL + "France.png",
+
+    "荷兰": qureIconBaseURL + "EU.png",
+
+    "澳大利亚": qureIconBaseURL + "Australia.png",
+
+    "印度": qureIconBaseURL + "India.png",
+
+    "俄罗斯": qureIconBaseURL + "Russia.png",
+
+    "巴西": qureIconBaseURL + "Brazil.png",
+
+    "土耳其": qureIconBaseURL + "Turkey.png",
+
+    "阿联酋": qureIconBaseURL + "Asia_Map.png",
+
+    "南非": qureIconBaseURL + "Africa_Map.png",
+
+    "西班牙": qureIconBaseURL + "EU.png",
+
+    "意大利": qureIconBaseURL + "EU.png",
+
+    "波兰": qureIconBaseURL + "EU.png",
+
+    "瑞士": qureIconBaseURL + "EU.png",
+
+    "瑞典": qureIconBaseURL + "EU.png",
+
+    "芬兰": qureIconBaseURL + "Finland.png",
+
+    "其他地区": qureIconBaseURL + "Global.png",
+
+    "国内直连": qureIconBaseURL + "Direct.png",
+
+    "⚠️订阅为空": qureIconBaseURL + "Reject.png"
 
   };
 
@@ -919,6 +992,86 @@ function main(config) {
     });
 
   // ================================================================
+  // 24.5 运营商组（借鉴 DustinWin/BestCF 按 CMCC/CUCC/CTCC 分组、
+  // Sub-Store 运营商正则 carriers 的做法：按节点名识别、无节点不建组。
+  // 英文缩写加非字母边界防子串误判；与地区组不互斥，同一节点可同时
+  // 进地区组与运营商组。纯 provider 订阅枚举不到节点，与地区组同限。
+  // ================================================================
+
+  var operatorPatterns = {
+
+    "中国移动": [
+      /中国移动|移動|移动/i,
+      /China\s*Mobile/i,
+      /(^|[^A-Za-z])CMCC([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CMI([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CM([^A-Za-z]|$)/i
+    ],
+
+    "中国联通": [
+      /中国联通|聯通|联通/i,
+      /China\s*Unicom/i,
+      /Unicom/i,
+      /(^|[^A-Za-z])CUCC([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CUG([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CU([^A-Za-z]|$)/i,
+      /(^|[^0-9])(9929|4837)([^0-9]|$)/
+    ],
+
+    "中国电信": [
+      /中国电信|電信|电信/i,
+      /China\s*Telecom/i,
+      /Telecom/i,
+      /(^|[^A-Za-z])CTCC([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CN2([^A-Za-z]|$)/i,
+      /(^|[^A-Za-z])CT([^A-Za-z]|$)/i
+    ]
+
+  };
+
+  var operatorOrder = ["中国移动", "中国联通", "中国电信"];
+
+  var operatorGroups = [];
+
+  operatorOrder.forEach(function(operator) {
+
+    var nodes = [];
+
+    originalProxies.forEach(function(proxy) {
+
+      if (!proxy || !proxy.name || isInfoNode(proxy.name)) return;
+
+      var matched = operatorPatterns[operator].some(function(pattern) {
+        return pattern.test(String(proxy.name));
+      });
+
+      if (matched && nodes.indexOf(proxy.name) < 0) nodes.push(proxy.name);
+
+    });
+
+    if (nodes.length === 0) return;
+
+    var operatorGroup = applyAutoSelection({
+      "name": operator,
+      "proxies": nodes
+    });
+
+    var operatorIcon = getGroupIcon(operator);
+
+    if (operatorIcon) operatorGroup["icon"] = operatorIcon;
+
+    operatorGroups.push(operatorGroup);
+
+  });
+
+  var availableOperators =
+    operatorGroups.map(function(group) {
+
+      return group.name;
+
+    });
+
+  // ================================================================
   // 25. Domestic Direct
   // ================================================================
 
@@ -1009,7 +1162,8 @@ function main(config) {
     if (nearIcon) nearGroup["icon"] = nearIcon;
   }
 
-  // 所有业务组前三选项统一：近区自动、自动选择、手动选择（去重）。
+  // 所有业务组选项统一排序：近区自动、自动选择、其他地区、手动选择、
+  // 运营商组（移动/联通/电信，无节点不出现）、命名地区、国内直连（去重）。
   function selectorFrontOptions() {
     return [nearGroupName, autoGroupName].filter(
       function (name, idx, arr) { return arr.indexOf(name) === idx; }
@@ -1022,6 +1176,7 @@ function main(config) {
     return selectorFrontOptions()
       .concat(otherRegion)
       .concat(["手动选择"])
+      .concat(availableOperators)
       .concat(namedRegions)
       .concat(["国内直连"])
       .filter(function (name, idx, arr) { return arr.indexOf(name) === idx; });
@@ -1163,14 +1318,14 @@ function main(config) {
 
   // ================================================================
   // 29. 组显示顺序（借鉴 AkiraNyx/clash-party-override 总入口置顶、
-  // wchiway/mihomo-proxy 服务组与地区组分开）：入口>业务>地区>工具。
+  // wchiway/mihomo-proxy 服务组与地区组分开）：入口>业务>运营商>地区>工具。
   // 完全覆盖订阅组：此处赋值即全部组，订阅原有组无一保留。
   // ================================================================
 
   // 空订阅提示组：无节点且无 provider 时置顶显示，防静默全直连
   // 用户无感知；只作提示（DIRECT），不参与规则目标。
   var emptyWarningGroup = (proxyNames.length === 0 && !hasProviders)
-    ? [{ "name": "⚠️订阅为空", "type": "select", "proxies": ["DIRECT"] }]
+    ? [{ "name": "⚠️订阅为空", "type": "select", "icon": getGroupIcon("⚠️订阅为空"), "proxies": ["DIRECT"] }]
     : [];
 
   config["proxy-groups"] =
@@ -1184,6 +1339,8 @@ function main(config) {
       .concat([autoGroup])
 
       .concat(businessGroups)
+
+      .concat(operatorGroups)
 
       .concat(regionGroups)
 
