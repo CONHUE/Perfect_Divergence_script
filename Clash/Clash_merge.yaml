@@ -27,6 +27,8 @@ profile:
   store-selected: true
   store-fake-ip: true
 
+# 不要加 tproxy-port/redir-port：那是 Linux 透明代理，需系统级网络权限，
+# 手机沙箱启动会报 operation not permitted，且与 TUN 不能同时开。
 tun:
   enable: true
   device: ClashMi

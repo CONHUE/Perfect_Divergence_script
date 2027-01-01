@@ -25,6 +25,8 @@ https://raw.githubusercontent.com/CONHUE/-clash-/main/Clash/Clash_merge.yaml
 
 注意：应用层「覆写 DNS」会盖在脚本之后，如日志出现脚本外 DNS，请在更多 → 覆写 → DNS 中关闭覆写或删掉多余 nameserver。
 
+JS 版会清掉订阅自带的 `tproxy-port`/`redir-port`/`routing-mark` 及 listeners 里的 tproxy/redir 入站：那是 Linux 透明代理，需系统级网络权限，手机 TUN 模式下启动会报 `operation not permitted` 且与 TUN 冲突；YAML 版同理不要加这两项。
+
 ## 配置说明
 
 ### 规则组（JS 版）

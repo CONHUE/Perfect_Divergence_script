@@ -22,7 +22,7 @@ function main(config) {
   var LOG_LEVEL = "error"; // 日志级别：error 只看严重错误（默认）；info 看连接/规则命中；warning 只看故障；debug 排查时临时开
   // ================================================================
 
-  var SCRIPT_VERSION = "2.2.6";
+  var SCRIPT_VERSION = "2.2.7";
 
   // 规则/geo/图标镜像基址：jsdelivr 不稳定地区换这一处即可（URL 值不变）。
   var RULE_MIRROR_BASE = "https://cdn.jsdelivr.net/gh/";
@@ -257,6 +257,22 @@ function main(config) {
   // ================================================================
   // 4. TUN
   // ================================================================
+
+  // 手机 TUN 模式：清掉订阅可能带的 Linux 透明代理入站。
+  // TProxy/redir 需 CAP_NET_RAW/CAP_NET_ADMIN 等 Linux 权限，
+  // 手机应用沙箱无此权限，启动会报 operation not permitted，
+  // 且 mihomo 官方口径 TProxy 与 TUN 不能同时开。
+  // routing-mark 是 TProxy/策略路由配套的出站标记，一并清掉。
+  delete config["tproxy-port"];
+  delete config["redir-port"];
+  delete config["routing-mark"];
+  if (Array.isArray(config["listeners"])) {
+    config["listeners"] = config["listeners"].filter(function (listener) {
+      var type = listener && typeof listener["type"] === "string"
+        ? listener["type"].toLowerCase() : "";
+      return type !== "tproxy" && type !== "redir";
+    });
+  }
 
   config["tun"] = {
 
